@@ -214,7 +214,7 @@ const M=DATA.meta, S=DATA.scopes;
 const SITE={
   report:'https://forms.gle/D3wws7XtzEgzajtZ7',   // 意見回饋／勘誤表單
   updated:'2026年7月整理',   // 資料整理日期
-  license:'資料來源：新竹縣政府開放資料。再利用請依原資料集之授權條款（多為「政府資料開放授權條款」）標示來源；本站為公民監督參考用途。'
+  license:'資料來源為新竹縣政府開放資料，再利用請依原資料集之授權條款（多為「政府資料開放授權條款」）標示來源。本站為公民監督參考用途。'
 };
 document.getElementById('fSource').textContent=M.source;
 document.getElementById('fNote').textContent=M.note;
@@ -294,8 +294,9 @@ function axisCard(rows,title,opts){
   const toggle=opts.toggle===false?'':`<span class="metric-toggle"><button data-metric="count" aria-pressed="${themeSort==='count'}">依筆數</button><button data-metric="amount" aria-pressed="${themeSort==='amount'}">依金額</button></span>`;
   if(!sorted.length) return `<div class="card"><div class="eyebrow eyebrow-row"><span>${title}</span>${toggle}</div><div class="scope-note" style="border:0;padding:0">此範圍無可辨識的項目。</div></div>`;
   const max=Math.max(...sorted.map(t=>t[idx]))||1;
+  const foot=opts.note===false?'':`<div class="scope-note">議題為自動歸類，非官方分類、可能有誤；一筆可同時屬多類（筆數重複計、金額平均分攤）。分類方式詳見「資料說明」。</div>`;
   return `<div class="card"><div class="eyebrow eyebrow-row"><span>${title}</span>${toggle}</div>
-    <div class="themes">${sorted.map(t=>`<div class="t"><div class="lab"><span>${t[0]}</span><span class="c">${t[1]} 筆 · ${money(t[2])}</span></div><div class="track"><div class="fill" style="width:${(t[idx]/max*100).toFixed(1)}%"></div></div></div>`).join('')}</div></div>`;
+    <div class="themes">${sorted.map(t=>`<div class="t"><div class="lab"><span>${t[0]}</span><span class="c">${t[1]} 筆 · ${money(t[2])}</span></div><div class="track"><div class="fill" style="width:${(t[idx]/max*100).toFixed(1)}%"></div></div></div>`).join('')}</div>${foot}</div>`;
 }
 function highlightCard(entity,baseline){
   const base={};(baseline.tp||[]).forEach(([t,c])=>base[t]=c/baseline.n);
@@ -334,7 +335,7 @@ function renderOverview(){
         <div class="val">${money(r.t)}</div><div class="bar-wrap"><div class="bar" style="width:${(r.t/maxReg*100).toFixed(1)}%"></div></div></div>`).join('')}
       </div><div class="scope-note">標「※」者為登記在「新竹縣」的<b>全縣性／跨區活動</b>，非單一鄉鎮市。</div></div>
     ${axisCard(o.tp,'關注議題')}
-    ${axisCard(o.fm,'活動形式（次要）',{limit:6})}
+    ${axisCard(o.fm,'活動形式（次要）',{limit:6,note:false})}
     <div class="card"><div class="eyebrow">最常提及的關鍵字</div><div class="kw">${o.kw.map(k=>`<span>${k}</span>`).join('')}</div></div>`;
   result.querySelectorAll('[data-region]').forEach(el=>el.addEventListener('click',()=>{setContent('region');select(el.dataset.region);}));
   result.querySelectorAll('[data-councilor]').forEach(el=>el.addEventListener('click',()=>{setContent('councilor');select(el.dataset.councilor);}));
@@ -357,7 +358,7 @@ function renderRegion(name){
     </div></div>
     ${axisCard(o.tp,'關注議題')}
     ${isC?'':highlightCard(o,s.overview)}
-    ${axisCard(o.fm,'活動形式（次要）',{limit:6})}
+    ${axisCard(o.fm,'活動形式（次要）',{limit:6,note:false})}
     <div class="card"><div class="eyebrow">最常提及的關鍵字</div><div class="kw">${o.kw.map(k=>`<span>${k}</span>`).join('')}</div></div>`;
   result.querySelectorAll('[data-councilor]').forEach(el=>el.addEventListener('click',()=>{setContent('councilor');select(el.dataset.councilor);}));
   bindMetric();
@@ -389,7 +390,7 @@ function renderCouncilor(person){
     ${byYearHTML}
     ${axisCard(o.tp,'關注議題')}
     ${highlightCard(o,s.overview)}
-    ${axisCard(o.fm,'活動形式（次要）',{limit:6})}
+    ${axisCard(o.fm,'活動形式（次要）',{limit:6,note:false})}
     <div class="card"><div class="eyebrow">常見關鍵字</div><div class="kw">${o.kw.map(k=>`<span>${k}</span>`).join('')}</div></div>
     ${o.d?`<button class="detail-btn" id="detailBtn" aria-expanded="false"><span class="chev">▸</span><span>查看全部 ${o.dn} 筆明細</span></button><div class="detail-panel" id="detailPanel"></div>`:''}`;
   if(o.d){curDetails=o.d.slice();document.getElementById('detailBtn').addEventListener('click',toggleDetail);}
@@ -525,7 +526,7 @@ function renderAbout(){
       <div style="font-size:13.5px;line-height:1.8">
         本站僅<b>呈現官方公開資料的既有事實</b>，不代表本站對任何議員或其建議事項的評價。<br>
         配合款（對議員所提地方建設建議事項）是議員<b>依法可提出</b>的地方建設經費，<b>金額多寡、件數多少屬其職權範圍，並不代表任何不當</b>。<br>
-        站內金額為跨年度<b>正規化之估計值</b>、議題分類為<b>關鍵字自動判斷（可能有誤）</b>，排行與「相對突出」皆為<b>相對比較</b>，僅供概覽；正確內容以逐筆明細與<b>主管機關公告為準</b>。<br>
+        站內金額為跨年度<b>正規化之估計值</b>；議題／形式分類與關鍵字為<b>自動歸類，非官方分類、可能有誤</b>（作法詳見下方說明）；排行與「相對突出」皆為<b>相對比較</b>，僅供概覽；正確內容以逐筆明細與<b>主管機關公告為準</b>。<br>
         如發現任何錯誤或有補充，歡迎透過意見回饋表單告知，我們會盡快更正。
       </div></div>
 
@@ -541,8 +542,11 @@ function renderAbout(){
     <div class="card"><div class="eyebrow">金額如何處理</div>
       <div style="font-size:14px;line-height:1.7">原始檔各年度<b>金額單位不一致</b>，部分年度甚至同一年內混用（例如 113 年社福用「元」、工程用「千元」）。本站已依各年度、各段落的官方「合計」<b>正規化為「元」</b>，每一年都能對回該年公告的總計。畫面上大數字以萬元／億元顯示，逐筆明細以元顯示。</div></div>
 
-    <div class="card"><div class="eyebrow">分類與關鍵字怎麼來的</div>
-      <div style="font-size:14px;line-height:1.7">「預算類型」與「關鍵字」是<b>依項目名稱以關鍵字自動判斷</b>，非官方分類，<b>可能有誤判</b>；同一筆若名稱包含多個主題（如「會員大會暨環保宣導」），會同時計入多個類型。金額切換時採平均分攤，使各類型金額加總等於總額。此分類僅供快速概覽，正確內容以逐筆明細為準。</div></div>
+    <div class="card"><div class="eyebrow">議題分類與關鍵字怎麼來的</div>
+      <div style="font-size:14px;line-height:1.7">官方資料<b>沒有議題分類欄位</b>。本站的「議題」「形式」與「關鍵字」，是<b>由 AI（大型語言模型）分析全部項目名稱後，歸納出分類架構與關鍵字規則</b>，再據以逐筆自動比對產生，屬<b>非官方分類，可能有誤判</b>。<br>
+      「議題」指在關注什麼（環保、長照、防詐等），「形式」指活動怎麼辦的（大會、參訪、研習等）；「社區、活動、宣導」等通用詞不列入分類，以免灌大排行。<br>
+      同一筆若名稱包含多個主題（如「會員大會暨環保宣導」）會同時計入多類：<b>筆數為重複計</b>，<b>金額則平均分攤</b>（使各類加總等於總額，屬估計）。<br>
+      此分類僅供快速概覽；每筆明細均標示其被歸入的議題與形式，方便對照檢驗，<b>正確內容以逐筆明細為準</b>。</div></div>
 
     <div class="card"><div class="eyebrow">已知限制</div>
       <div style="font-size:14px;line-height:1.7">議員姓名以「去除職稱」正規化來跨年度比對（如「張議長鎮榮」↔「張議員鎮榮」視為同一人）；中途補選／退出者，只會顯示其在任年度。排名與統計僅陳述公開資料之事實，<b>數值一律以主管機關公告為準</b>。</div></div>
@@ -554,7 +558,7 @@ function renderAbout(){
       <div style="font-size:14px;line-height:1.7">發現資料有誤或有補充？歡迎回報，我們會盡快更正。<div style="margin-top:8px">${reportHTML}</div></div></div>
 
     <div class="card"><div class="eyebrow">授權與聲明</div>
-      <div style="font-size:14px;line-height:1.7">${SITE.license}。本站為公民監督用途，力求中性呈現、附註來源，不對個別議員作評價；請讀者自行參照原始資料判讀。</div></div>`;
+      <div style="font-size:14px;line-height:1.7">${SITE.license}<br>本站力求中性呈現、附註來源，不對個別議員作評價；請讀者自行參照原始資料判讀。</div></div>`;
 }
 function setContent(m){contentMode=m;currentSel.name=null;
   ['mOverview','mRegion','mCouncilor','mIssue','mAbout'].forEach(id=>document.getElementById(id).setAttribute('aria-selected',String(id==='m'+m.charAt(0).toUpperCase()+m.slice(1))));
