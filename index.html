@@ -119,6 +119,8 @@
   .byyear .yv small{color:var(--muted);font-size:11px}
   .drill-hint{font-size:12px;color:var(--muted);margin-top:8px}
   .multi-badge{font-size:11px;font-family:var(--mono);color:var(--stamp);border:1px solid var(--stamp-soft);background:#fbf4f2;border-radius:2px;padding:1px 7px;margin-left:8px;vertical-align:middle}
+  .role-tag{font-size:11px;color:#7a5a12;background:#f3e7c8;border:1px solid #e2cf9c;border-radius:2px;padding:0 6px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+  .suggest .opt .role-tag{margin-left:7px}
   .suggest .opt .multi{font-size:10.5px;color:var(--stamp);border:1px solid var(--stamp-soft);border-radius:2px;padding:0 6px;margin-left:7px}
 
   .detail-btn{font-family:var(--sans);font-size:14.5px;font-weight:600;background:transparent;color:var(--ink);border:1px solid var(--ink);border-radius:3px;padding:11px 18px;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
@@ -256,6 +258,12 @@ const cur=()=>S[scopeKey];
 function money(v){const w=v/10000; if(w>=10000){let a=(w/10000); return (a>=10?a.toFixed(1):a.toFixed(2))+' 億元';} return Math.round(w).toLocaleString()+' 萬元';}
 function yuan(v){return Math.round(v).toLocaleString();}
 function dispName(scope,person){return person;}
+/* 職稱標籤：議長／副議長才標，一般議員不標 */
+function titleOf(person){
+  for(const k in S){const c=S[k].councilors&&S[k].councilors[person];if(c&&c.title&&c.title!=='議員')return c.title;}
+  return '';
+}
+function nameTag(person){const t=titleOf(person);return t?`<span class="role-tag">${t}</span>`:'';}
 /* 兩軸分類（與彙整同一套規則；明細列即時判斷） */
 const TOPIC={
  '環保/資源回收':['環保','環境保護','資源回收','回收','垃圾','減量','淨灘','淨山','清潔','綠美化'],
@@ -351,7 +359,7 @@ function renderOverview(){
     </div>
     <div class="card"><div class="eyebrow">配合款核定金額前五名議員</div><div class="rank">
       ${o.top.map((t,i)=>`<div class="row"><div class="no">${i+1}</div>
-        <div class="who clickable" data-councilor="${t[0]}">${dispName(s,t[0])}<span class="n2">${t[2]} 筆</span></div>
+        <div class="who clickable" data-councilor="${t[0]}">${dispName(s,t[0])}${nameTag(t[0])}<span class="n2">${t[2]} 筆</span></div>
         <div class="val">${money(t[1])}</div><div class="bar-wrap"><div class="bar" style="width:${(t[1]/maxTop*100).toFixed(1)}%"></div></div></div>`).join('')}
     </div></div>
     <div class="card"><div class="eyebrow">各地區金額分布（點選可查看該地區）</div><div class="rank">
@@ -379,7 +387,7 @@ function renderRegion(name){
       ${isC?'<div class="scope-note">此為登記為「新竹縣」的<b>跨區／全縣性活動</b>，非單一鄉鎮市。</div>':''}</div>
     <div class="card"><div class="eyebrow">${isC?'全縣性活動核定金額前三名議員':'配合款核定金額前三名議員'}</div><div class="rank">
       ${o.top.map((t,i)=>`<div class="row"><div class="no">${i+1}</div>
-        <div class="who clickable" data-councilor="${t[0]}">${dispName(s,t[0])}<span class="n2">${t[2]} 筆</span></div>
+        <div class="who clickable" data-councilor="${t[0]}">${dispName(s,t[0])}${nameTag(t[0])}<span class="n2">${t[2]} 筆</span></div>
         <div class="val">${money(t[1])}</div><div class="bar-wrap"><div class="bar" style="width:${(t[1]/maxTop*100).toFixed(1)}%"></div></div></div>`).join('')}
     </div></div>
     ${axisCard(o.tp,'關注議題')}
@@ -411,8 +419,8 @@ function renderCouncilor(person){
   }
   result.innerHTML=`
     <div class="card"><div class="eyebrow">議員總覽 · <span class="scopetag">${s.label}</span></div>
-      <div class="kpi"><div class="big stamp-num">${money(o.t)}</div><div class="meta">${person}${multi?'<span class="multi-badge">跨兩屆</span>':''}｜${o.n.toLocaleString()} 筆</div></div>
-      <div class="summary-line">${sentence}</div></div>
+      <div class="kpi"><div class="big stamp-num">${money(o.t)}</div><div class="meta">${person}${nameTag(person)}${multi?'<span class="multi-badge">跨兩屆</span>':''}｜${o.n.toLocaleString()} 筆</div></div>
+      <div class="summary-line">${sentence}</div>${titleOf(person)?`<div class="scope-note">${person} 為<b>${titleOf(person)}</b>；議長、副議長之配合款額度通常高於一般議員，金額較高屬制度常態。</div>`:''}</div>
     ${byYearHTML}
     ${axisCard(o.tp,'關注議題')}
     ${highlightCard(o,s.overview)}
@@ -470,7 +478,7 @@ function renderIssue(issue){
       <span class="metric-toggle"><button data-isort="count" aria-pressed="${issueSort==='count'}">依筆數</button><button data-isort="amount" aria-pressed="${issueSort==='amount'}">依金額</button><button data-isort="lift" aria-pressed="${issueSort==='lift'}">相對突出</button></span></div>
       <div class="rank">
       ${sorted.length?sorted.map((r,i)=>`<div class="row"><div class="no">${i+1}</div>
-        <div class="who clickable" data-councilor="${r.p}">${r.p}<span class="n2">占其活動 ${(r.share*100).toFixed(0)}% · 全縣 ${r.lift.toFixed(1)}×</span></div>
+        <div class="who clickable" data-councilor="${r.p}">${r.p}${nameTag(r.p)}<span class="n2">占其活動 ${(r.share*100).toFixed(0)}% · 全縣 ${r.lift.toFixed(1)}×</span></div>
         <div class="val">${r.cnt} 筆<small> · ${money(r.amt)}</small></div>
         <div class="bar-wrap"><div class="bar${issueSort==='lift'?' hl':''}" style="width:${(r[metricKey]/mx*100).toFixed(1)}%"></div></div></div>`).join('')
         :'<div class="scope-note" style="border:0;padding:6px 0">此範圍沒有筆數≥5 的議員（試試「依筆數」）。</div>'}
@@ -492,8 +500,9 @@ function renderSuggest(f){const list=optionList().filter(o=>o.label.includes(f||
   if(!list.length){suggest.innerHTML='<div class="empty">查無相符</div>';suggest.classList.add('open');return;}
   suggest.innerHTML=list.map((o,i)=>{
     const multi = contentMode==='councilor' && termsOf(o.key).length>1;
+    const role = contentMode==='councilor' ? nameTag(o.key) : '';
     const right = contentMode==='issue' ? `${o.cnt} 筆` : money(o.amt);
-    return `<div class="opt" data-key="${o.key}"><span>${o.label}${o.sc?'<span class="scope">全縣性</span>':''}${multi?'<span class="multi">跨兩屆</span>':''}</span><span class="amt">${right}</span></div>`;
+    return `<div class="opt" data-key="${o.key}"><span>${o.label}${role}${o.sc?'<span class="scope">全縣性</span>':''}${multi?'<span class="multi">跨兩屆</span>':''}</span><span class="amt">${right}</span></div>`;
   }).join('');
   suggest.classList.add('open');activeIdx=-1;
   suggest.querySelectorAll('.opt').forEach(el=>el.addEventListener('mousedown',e=>{e.preventDefault();select(el.dataset.key);}));}
@@ -623,8 +632,8 @@ function renderAbout(){
         如發現任何錯誤或有補充，歡迎透過意見回饋表單告知，我們會盡快更正。
       </div></div>
 
-    <div class="card"><div class="eyebrow">這是什麼</div>
-      <div style="font-size:14.5px;line-height:1.75">本站彙整<b>${M.county}議員配合款</b>（正式名稱「對議員所提地方建設建議事項處理明細表」）的公開資料，讓民眾能依地區、議員、議題、年度與任期查詢每一筆地方建設經費的分配與流向。資料整理時間：${SITE.updated}。</div></div>
+    <div class="card"><div class="eyebrow">關於本頁</div>
+      <div style="font-size:14.5px;line-height:1.75">本頁說明本站的<b>資料來源、處理方法與已知限制</b>。<br>若想先了解「議員配合款是什麼、怎麼運作、為什麼有爭議」，請看 <a id="toIntro" style="color:var(--stamp);font-weight:600;cursor:pointer">認識配合款</a>。<br>資料整理時間：${SITE.updated}。</div></div>
 
     <div class="card"><div class="eyebrow">資料來源</div>
       <div style="font-size:14px;line-height:1.7">${M.source}。<br>本資料集<b>沒有逐筆的來源連結</b>，各筆明細的出處指向整份資料集頁面；個案的決標或發包文件，需另至來源頁面查閱。</div></div>
@@ -635,16 +644,11 @@ function renderAbout(){
     <div class="card"><div class="eyebrow">金額如何處理</div>
       <div style="font-size:14px;line-height:1.7">原始檔各年度<b>金額單位不一致</b>，部分年度甚至同一年內混用（例如 113 年社福用「元」、工程用「千元」）。本站已依各年度、各段落的官方「合計」<b>正規化為「元」</b>，每一年都能對回該年公告的總計。畫面上大數字以萬元／億元顯示，逐筆明細以元顯示。</div></div>
 
-    <div class="card"><div class="eyebrow">兩種分類的差別</div>
-      <div style="font-size:14px;line-height:1.75">明細表中有兩種分類，來源不同，請留意：<br>
-      <b>「類別」（社區活動／公共工程）＝官方資料</b>：直接依原始檔的「<b>經費支用科目</b>」欄位區分。科目為「社政業務－推行社運工作」者歸為社區活動；「其他公共設施管理」「一般建築及設備－其它公共設施工程」者歸為公共工程。<br>
-      <b>「議題」「形式」標籤＝本站自動歸類</b>：官方資料沒有這類欄位，是依項目名稱自動判斷的（見下一段），<b>可能有誤</b>。</div></div>
-
-    <div class="card"><div class="eyebrow">議題分類與關鍵字怎麼來的</div>
-      <div style="font-size:14px;line-height:1.7">官方資料<b>沒有議題分類欄位</b>。本站的「議題」「形式」與「關鍵字」，是<b>由 AI（大型語言模型）分析全部項目名稱後，歸納出分類架構與關鍵字規則</b>，再據以逐筆自動比對產生，屬<b>非官方分類，可能有誤判</b>。<br>
-      「議題」指在關注什麼（環保、長照、防詐等），「形式」指活動怎麼辦的（大會、參訪、研習等）；「社區、活動、宣導」等通用詞不列入分類，以免灌大排行。<br>
-      同一筆若名稱包含多個主題（如「會員大會暨環保宣導」）會同時計入多類：<b>筆數為重複計</b>，<b>金額則平均分攤</b>（使各類加總等於總額，屬估計）。<br>
-      此分類僅供快速概覽；每筆明細均標示其被歸入的議題與形式，方便對照檢驗，<b>正確內容以逐筆明細為準</b>。</div></div>
+    <div class="card"><div class="eyebrow">分類是怎麼來的</div>
+      <div style="font-size:14px;line-height:1.75">明細表中有<b>兩種分類，來源不同</b>：<br><br>
+      <b>①「類別」（社區活動／公共工程）＝官方資料。</b>直接依原始檔的「<b>經費支用科目</b>」欄位區分：科目為「社政業務－推行社運工作」者為社區活動；「其他公共設施管理」「一般建築及設備－其它公共設施工程」者為公共工程。<br><br>
+      <b>②「議題」「形式」標籤＝本站自動歸類。</b>官方資料<b>沒有</b>這類欄位；本站的議題、形式與關鍵字，是<b>由 AI（大型語言模型）分析全部項目名稱後，歸納出分類架構與關鍵字規則</b>，再逐筆自動比對產生，屬<b>非官方分類、可能有誤判</b>。「議題」指在關注什麼（環保、長照、防詐等），「形式」指活動怎麼辦的（大會、參訪、研習等）；「社區、活動、宣導」等通用詞不列入分類，以免灌大排行。<br><br>
+      同一筆若含多個主題（如「會員大會暨環保宣導」）會同時計入多類：<b>筆數為重複計</b>、<b>金額平均分攤</b>（使各類加總等於總額，屬估計）。此分類僅供概覽；每筆明細均標示其被歸入的議題與形式，方便對照，<b>正確內容以逐筆明細為準</b>。</div></div>
 
     <div class="card"><div class="eyebrow">已知限制</div>
       <div style="font-size:14px;line-height:1.7">議員姓名以「去除職稱」正規化來跨年度比對（如「張議長鎮榮」↔「張議員鎮榮」視為同一人）；中途補選／退出者，只會顯示其在任年度。排名與統計僅陳述公開資料之事實，<b>數值一律以主管機關公告為準</b>。</div></div>
@@ -657,6 +661,7 @@ function renderAbout(){
 
     <div class="card"><div class="eyebrow">授權與聲明</div>
       <div style="font-size:14px;line-height:1.7">${SITE.license}<br>本站力求中性呈現、附註來源，不對個別議員作評價；請讀者自行參照原始資料判讀。</div></div>`;
+  const ti=document.getElementById('toIntro');if(ti)ti.addEventListener('click',()=>setContent('intro'));
 }
 function setContent(m){contentMode=m;currentSel.name=null;
   ['mOverview','mRegion','mCouncilor','mIssue','mIntro','mAbout'].forEach(id=>document.getElementById(id).setAttribute('aria-selected',String(id==='m'+m.charAt(0).toUpperCase()+m.slice(1))));
